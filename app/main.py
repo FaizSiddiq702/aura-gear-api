@@ -42,3 +42,14 @@ async def log_requests(request: Request, call_next):
 app.include_router(public.router, prefix=settings.API_V1_STR, tags=["public"])
 app.include_router(auth.router, prefix=f"{settings.API_V1_STR}/admin", tags=["auth"])
 app.include_router(admin.router, prefix=f"{settings.API_V1_STR}/admin", tags=["admin"])
+
+
+@app.get("/health")
+async def health_check():
+    """Health check endpoint for container orchestration."""
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "environment": settings.ENVIRONMENT,
+    }
+

@@ -308,6 +308,12 @@ def list_inquiries(page: int = 1, page_size: int = Query(20, le=100), db: Sessio
     return api_response({"items": _serialize(items), "page": page, "page_size": page_size, "total": total})
 
 
+@router.get("/inquiries/{inquiry_id}")
+def get_inquiry(inquiry_id: int, db: Session = Depends(get_db)):
+    obj = _get_or_404(db, Inquiry, inquiry_id)
+    return api_response(_serialize_item(obj))
+
+
 @router.put("/inquiries/{inquiry_id}")
 def update_inquiry(inquiry_id: int, payload: InquiryUpdate, db: Session = Depends(get_db)):
     obj = _get_or_404(db, Inquiry, inquiry_id)
