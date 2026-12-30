@@ -1,0 +1,19 @@
+# MySQL for local development, on port 3307 in case 3306 is already taken. The password is only for this container.
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: auragear
+      MYSQL_USER: auragear
+      MYSQL_PASSWORD: auragear
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uauragear", "-pauragear"]
+      interval: 5s
+      retries: 20
+volumes:
+  db:

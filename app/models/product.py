@@ -12,8 +12,8 @@ class Product(Base, TimestampMixin):
     subcategory_id: Mapped[int] = mapped_column(ForeignKey("subcategories.id"))
     name: Mapped[str] = mapped_column(String(200))
     slug: Mapped[str] = mapped_column(String(200), unique=True, index=True)
-    short_desc: Mapped[str] = mapped_column(String(500), nullable=True)
-    long_desc: Mapped[str] = mapped_column(Text, nullable=True)
+    short_desc: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    long_desc: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(50), default="draft")
 
     subcategory = relationship("Subcategory", back_populates="products")

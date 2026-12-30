@@ -1,10 +1,15 @@
-from sqlalchemy.orm import Query
+from typing import Any, NamedTuple
 
-from app.core.constants import LIMITS
+from sqlalchemy import Select, func, select
+from sqlalchemy.orm import Session
 
 
-def paginate(query: Query, page: int, page_size: int):
-    page_size = min(page_size, LIMITS["max_page_size"])
-    total = query.count()
-    items = query.offset((page - 1) * page_size).limit(page_size).all()
-    return items, total
+class PageParams(NamedTuple):
+    page: int
+    page_size: int
+
+
+def paginate(db: Session, query: Select, params: PageParams) -> dict[str, Any]:
+    total = db.scalar(select(func.count()).select_from(query.order_by(None).subquery()))
+    items = db.scalars(query.offset((params.page - 1) * params.page_size).limit(params.page_size)).all()
+    return {"items": items, "page": params.page, "page_size": params.page_size, "total": total}

@@ -10,6 +10,6 @@ class GalleryImage(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     url: Mapped[str] = mapped_column(String(500))
-    caption: Mapped[str] = mapped_column(String(200), nullable=True)
+    caption: Mapped[str | None] = mapped_column(String(200), nullable=True)
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

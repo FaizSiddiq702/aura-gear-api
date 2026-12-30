@@ -1,27 +1,28 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, Field
+
+from app.schemas.shared import RecordOut
+from app.schemas.types import Slug
 
 
-class SubcategoryBase(BaseModel):
+class SubcategoryCreate(BaseModel):
     category_id: int
-    name: str
-    slug: str
+    name: str = Field(max_length=120, min_length=1)
+    slug: Slug
     sort_order: int = 0
     is_active: bool = True
 
 
-class SubcategoryCreate(SubcategoryBase):
-    pass
-
-
 class SubcategoryUpdate(BaseModel):
     category_id: int | None = None
-    name: str | None = None
-    slug: str | None = None
+    name: str | None = Field(None, max_length=120)
+    slug: Slug | None = None
     sort_order: int | None = None
     is_active: bool | None = None
 
 
-class SubcategoryOut(SubcategoryBase):
-    id: int
-
-    model_config = ConfigDict(from_attributes=True)
+class SubcategoryOut(RecordOut):
+    category_id: int
+    name: str
+    slug: str
+    sort_order: int
+    is_active: bool

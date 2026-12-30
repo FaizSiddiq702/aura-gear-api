@@ -14,9 +14,5 @@ class Category(Base, TimestampMixin):
     sort_order: Mapped[int] = mapped_column(Integer, default=0)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
 
-    subcategories = relationship(
-        "Subcategory", back_populates="category", cascade="all, delete-orphan"
-    )
-    images = relationship(
-        "CategoryImage", back_populates="category", cascade="all, delete-orphan"
-    )
+    subcategories = relationship("Subcategory", back_populates="category", cascade="all, delete-orphan")
+    images = relationship("CategoryImage", back_populates="category", cascade="all, delete-orphan")

@@ -13,17 +13,5 @@ THEME_TOKENS = {
     "text_muted": "#94A3B8",
 }
 
-STATUS_ENUMS = {
-    "product": ["draft", "active", "archived"],
-    "inquiry": ["new", "in_review", "quoted", "closed", "archived"],
-}
-
-FEATURE_FLAGS = {
-    "enable_gallery": True,
-    "enable_testimonials": True,
-}
-
-LIMITS = {
-    "max_page_size": 100,
-    "default_page_size": 20,
-}
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 100

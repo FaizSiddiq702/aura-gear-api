@@ -1,16 +1,19 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer
+from collections.abc import Iterator
+
+from fastapi import Depends, HTTPException, Query, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from app.core.security import decode_token
+from app.core.constants import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 from app.db.session import SessionLocal
 from app.models.admin_user import AdminUser
+from app.services.auth_service import get_admin_from_token
+from app.utils.pagination import PageParams
+
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/admin/auth/login")
-
-
-def get_db():
+def get_db() -> Iterator[Session]:
     db = SessionLocal()
     try:
         yield db
@@ -18,26 +21,22 @@ def get_db():
         db.close()
 
 
+def get_page(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE),
+) -> PageParams:
+    return PageParams(page, page_size)
+
+
 def get_current_admin(
-    token: str = Depends(oauth2_scheme),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> AdminUser:
-    try:
-        payload = decode_token(token)
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token") from exc
-    if payload.get("type") != "access":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")
-    user = db.query(AdminUser).filter(AdminUser.id == int(payload.get("sub"))).first()
-    if not user:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found")
+    user = get_admin_from_token(db, credentials.credentials, "access") if credentials else None
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     return user
-
-
-def require_role(roles: list[str]):
-    def _role_checker(user: AdminUser = Depends(get_current_admin)) -> AdminUser:
-        if user.role not in roles:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Insufficient permissions")
-        return user
-
-    return _role_checker

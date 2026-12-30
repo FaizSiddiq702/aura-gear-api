@@ -1,23 +1,21 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, Field
+
+from app.schemas.shared import RecordOut
 
 
-class ProductImageBase(BaseModel):
+class ProductImageCreate(BaseModel):
     product_id: int
-    url: str
+    url: str = Field(max_length=500, min_length=1)
     sort_order: int = 0
-
-
-class ProductImageCreate(ProductImageBase):
-    pass
 
 
 class ProductImageUpdate(BaseModel):
     product_id: int | None = None
-    url: str | None = None
+    url: str | None = Field(None, max_length=500)
     sort_order: int | None = None
 
 
-class ProductImageOut(ProductImageBase):
-    id: int
-
-    model_config = ConfigDict(from_attributes=True)
+class ProductImageOut(RecordOut):
+    product_id: int
+    url: str
+    sort_order: int

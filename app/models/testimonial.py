@@ -10,6 +10,6 @@ class Testimonial(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     client_name: Mapped[str] = mapped_column(String(120))
-    company: Mapped[str] = mapped_column(String(120), nullable=True)
+    company: Mapped[str | None] = mapped_column(String(120), nullable=True)
     quote: Mapped[str] = mapped_column(Text)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

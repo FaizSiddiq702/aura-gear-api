@@ -1,20 +1,17 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, Field
+
+from app.schemas.shared import RecordOut
 
 
-class SettingBase(BaseModel):
-    key: str
+class SettingCreate(BaseModel):
+    key: str = Field(min_length=1, max_length=120)
     value: dict
-
-
-class SettingCreate(SettingBase):
-    pass
 
 
 class SettingUpdate(BaseModel):
     value: dict | None = None
 
 
-class SettingOut(SettingBase):
-    id: int
-
-    model_config = ConfigDict(from_attributes=True)
+class SettingOut(RecordOut):
+    key: str
+    value: dict
